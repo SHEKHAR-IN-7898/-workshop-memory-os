@@ -87,6 +87,26 @@ For CI/production:
 npm run db:deploy
 ```
 
+## Build and check the server
+
+Use Node 22.12+ or Node 24. Run these commands from the project root after generating Prisma Client. Set `DATABASE_URL` for the restricted runtime role and configure a random `JWT_SECRET` of at least 32 characters. Keep secrets outside version control.
+
+```powershell
+npm test
+npm run build
+npm start
+```
+
+The production build compiles `src/server.ts` to `dist/server.js` with its dependencies and source maps. Keep `public/` alongside `dist/` when deploying. The separate `npm run typecheck` command also checks tests and configuration without writing JavaScript.
+
+With the server running, open a second terminal and check the default port (or the configured `PORT`).
+
+```powershell
+Invoke-RestMethod http://localhost:3000/health
+```
+
+An `ok` value of `true` confirms the HTTP server is running. To test database isolation, run `npm run test:integration` against a separate migrated test database with the runtime grants applied.
+
 ## Important deployment rule
 
 Do **not** run the app with the same privileged PostgreSQL account used to run migrations.
